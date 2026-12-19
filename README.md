@@ -6,7 +6,7 @@ Custom Home Assistant OS add-on repository tracking official upstream [`open-web
 
 - Builds directly `FROM ghcr.io/open-webui/open-webui:vX.Y.Z-slim` (`amd64` and `aarch64`) with a minimal `run.sh` entrypoint wrapper.
 - Drops bundled PyTorch, local Whisper, and `SentenceTransformers` (~1 GB smaller image, ~300–350 MiB idle RAM) — pair with external inference engines (e.g., OpenVINO Model Server / Ollama) and HA's standalone Piper/Whisper add-ons.
-- Runs with `host_network: true` and maps `addon_config` → `/app/backend/data` (`webui.db`, `uploads/`, `vector_db/`), included automatically in HA backups.
+- Runs with `host_network: true`, overrides Docker's inherited `HEALTHCHECK` via `healthcheck.py` (reads `/data/options.json` directly so custom ports report `healthy` without `jq`), and maps `addon_config` → `/app/backend/data` (`webui.db`, `uploads/`, `vector_db/`), included automatically in HA backups.
 - A daily GitHub Actions workflow (`.github/workflows/bump-open-webui.yml`) checks the latest stable `open-webui/open-webui` release, verifies the `<tag>-slim` manifest exists on GHCR, updates `build.yaml`, `config.yaml`, and both `CHANGELOG.md` files, and commits to `main`.
 
 ## File Layout
@@ -28,6 +28,7 @@ Custom Home Assistant OS add-on repository tracking official upstream [`open-web
     ├── Dockerfile            # Thin wrapper over upstream :slim image
     ├── build.yaml            # Pinned GHCR :vX.Y.Z-slim base images (amd64/aarch64)
     ├── config.yaml           # HA Add-on manifest, slug, options & schema
+    ├── healthcheck.py        # Custom-port-aware Docker HEALTHCHECK (no jq)
     ├── icon.png              # HA Add-on icon
     ├── logo.png              # HA Add-on logo
     └── run.sh                # Python-based /data/options.json env loader (no jq)
@@ -68,8 +69,10 @@ Custom Home Assistant OS add-on repository tracking official upstream [`open-web
 
 ```bash
 bash -n open-webui-slim/run.sh
+python3 -m py_compile open-webui-slim/healthcheck.py
 python3 -c "import glob, yaml; [yaml.safe_load(open(p)) for p in glob.glob('**/*.y*ml', recursive=True)]"
 DRY_RUN=1 OPTIONS_FILE=/tmp/mock_options.json ./open-webui-slim/run.sh
+OPTIONS_FILE=/tmp/mock_options.json python3 open-webui-slim/healthcheck.py --print-port
 ```
 
 ## Automated Upstream Updates

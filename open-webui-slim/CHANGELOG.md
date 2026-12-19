@@ -9,3 +9,7 @@ All notable changes to the **Open WebUI (Slim)** Home Assistant OS add-on are do
 - Python-based `run.sh` option loader (no `jq` dependency) with NUL-delimited `export` handling (no `eval`) and automatic log redaction for sensitive keys (`KEY`, `TOKEN`, `SECRET`, `PASS`, `AUTH`).
 - Persistent `/app/backend/data` mapping via `addon_config` for automatic inclusion in Home Assistant backups.
 - `DOCS.md`, `icon.png`, and `logo.png` assets for the Home Assistant Add-on Store UI.
+
+### Fixed
+- Overrode Docker's inherited upstream `HEALTHCHECK` with `healthcheck.py` (Python 3 stdlib, no `jq`) reading `/data/options.json` directly so custom ports report `healthy` (`--start-period=60s`, fixes [`lindehoff/addon-open-webui#176`](https://github.com/lindehoff/addon-open-webui/issues/176)).
+- Unified `PORT`, `WEBUI_PORT`, and `OPEN_WEBUI_PORT` fallback precedence in `run.sh` to use the effective configured port (matching `healthcheck.py`).

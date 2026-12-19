@@ -45,8 +45,82 @@ jobs:
           print(f"OK version parity: {ver} -> {expected_tag}")
           PY
 
-      - name: Check shell syntax
-        run: bash -n open-webui-slim/run.sh
+      - name: Check shell syntax and healthcheck script
+        run: |
+          bash -n open-webui-slim/run.sh
+          python3 -m py_compile open-webui-slim/healthcheck.py
+          python3 - <<'PY'
+          import http.server
+          import json
+          import os
+          import pathlib
+          import subprocess
+          import tempfile
+          import threading
+
+          script = pathlib.Path("open-webui-slim/healthcheck.py")
+
+          def run_hc(args, env_extra):
+              env = os.environ.copy()
+              env.pop("PORT", None)
+              env.pop("HEALTHCHECK_URL", None)
+              env.update(env_extra)
+              return subprocess.run(
+                  ["python3", str(script), *args],
+                  env=env,
+                  capture_output=True,
+                  text=True,
+                  check=False,
+              )
+
+          with tempfile.TemporaryDirectory() as td:
+              f1 = pathlib.Path(td) / "opt1.json"
+              f1.write_text(json.dumps({"port": 8081, "env_vars": []}), encoding="utf-8")
+              r1 = run_hc(["--print-port"], {"OPTIONS_FILE": str(f1)})
+              assert r1.returncode == 0 and r1.stdout.strip() == "8081", r1
+
+              f2 = pathlib.Path(td) / "opt2.json"
+              f2.write_text(
+                  json.dumps({"port": 8081, "env_vars": [{"name": "PORT", "value": "8084"}]}),
+                  encoding="utf-8",
+              )
+              r2 = run_hc(["--print-port"], {"OPTIONS_FILE": str(f2)})
+              assert r2.returncode == 0 and r2.stdout.strip() == "8084", r2
+
+              r3 = run_hc(["--print-port"], {"OPTIONS_FILE": str(pathlib.Path(td) / "missing.json")})
+              assert r3.returncode == 0 and r3.stdout.strip() == "8080", r3
+
+          state = {"status": True}
+
+          class Handler(http.server.BaseHTTPRequestHandler):
+              def do_GET(self):
+                  body = json.dumps(state).encode("utf-8")
+                  self.send_response(200)
+                  self.send_header("Content-Type", "application/json")
+                  self.send_header("Content-Length", str(len(body)))
+                  self.end_headers()
+                  self.wfile.write(body)
+
+              def log_message(self, fmt, *args):
+                  pass
+
+          srv = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+          port = srv.server_address[1]
+          t = threading.Thread(target=srv.serve_forever, daemon=True)
+          t.start()
+          try:
+              url = f"http://127.0.0.1:{port}/health"
+              ok = run_hc([], {"HEALTHCHECK_URL": url, "OPTIONS_FILE": "/nonexistent"})
+              assert ok.returncode == 0, ok
+              state["status"] = False
+              bad = run_hc([], {"HEALTHCHECK_URL": url, "OPTIONS_FILE": "/nonexistent"})
+              assert bad.returncode == 1, bad
+          finally:
+              srv.shutdown()
+              srv.server_close()
+
+          print("OK healthcheck.py tests passed")
+          PY
 
       - name: Verify required docs and PNG assets
         run: |
@@ -54,6 +128,7 @@ jobs:
                    open-webui-slim/CHANGELOG.md open-webui-slim/DOCS.md \
                    open-webui-slim/Dockerfile open-webui-slim/build.yaml \
                    open-webui-slim/config.yaml open-webui-slim/run.sh \
+                   open-webui-slim/healthcheck.py \
                    open-webui-slim/icon.png open-webui-slim/logo.png; do
             test -s "$f" || { echo "Missing or empty: $f" >&2; exit 1; }
           done

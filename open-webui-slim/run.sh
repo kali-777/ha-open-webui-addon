@@ -65,12 +65,11 @@ for entry in data.get("env_vars") or []:
 PY
 )
 
-if [[ -n "$port_option" ]]; then
-    if [[ -z "$user_defined_port" ]]; then
-        export PORT="$port_option"
-    fi
-    export WEBUI_PORT="${WEBUI_PORT:-$port_option}"
-    export OPEN_WEBUI_PORT="${OPEN_WEBUI_PORT:-$port_option}"
+effective_port="${user_defined_port:-$port_option}"
+if [[ -n "$effective_port" ]]; then
+    export PORT="$effective_port"
+    export WEBUI_PORT="${WEBUI_PORT:-$effective_port}"
+    export OPEN_WEBUI_PORT="${OPEN_WEBUI_PORT:-$effective_port}"
     echo "Using port: PORT=${PORT} (WEBUI_PORT=${WEBUI_PORT}, OPEN_WEBUI_PORT=${OPEN_WEBUI_PORT})"
 fi
 

@@ -10,3 +10,7 @@ All notable changes to this repository are documented in this file.
 - Automated daily GitHub Actions version bumper (`.github/workflows/bump-open-webui.yml`) that verifies the GHCR `-slim` manifest before updating `build.yaml`, `config.yaml`, and both `CHANGELOG.md` files.
 - CI validation workflow (`.github/workflows/ci.yml`) checking YAML syntax, `bash -n`, required docs/assets, PNG validity, and version parity.
 - Apache-2.0 `LICENSE` with attribution to `lindehoff/addon-open-webui`.
+
+### Fixed
+- Overrode Docker's inherited upstream `HEALTHCHECK` with `open-webui-slim/healthcheck.py` (Python 3 stdlib, no `jq`) reading `/data/options.json` directly so custom ports stay `healthy` (`--start-period=60s`, fixes [`lindehoff/addon-open-webui#176`](https://github.com/lindehoff/addon-open-webui/issues/176)).
+- Unified `PORT`, `WEBUI_PORT`, and `OPEN_WEBUI_PORT` fallback precedence in `open-webui-slim/run.sh` to use the effective configured port (matching `healthcheck.py`).
