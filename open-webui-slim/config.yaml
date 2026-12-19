@@ -1,0 +1,24 @@
+name: "Open WebUI (Slim)"
+description: "Official Open WebUI (:slim) for Home Assistant OS — low-RAM upstream-tracked build without bundled PyTorch, Whisper, or SentenceTransformers."
+version: "0.14.3"
+slug: "open_webui_slim"
+arch:
+  - aarch64
+  - amd64
+url: "https://github.com/kali-777/ha-open-webui-addon"
+map:
+  - type: addon_config
+    read_only: false
+    path: /app/backend/data
+host_network: true
+options:
+  port: 8080
+  env_vars: []
+schema:
+  port: port
+  env_vars:
+    - name: match(^[A-Z0-9_]+$)
+      value: str
+init: false
+startup: application
+boot: auto

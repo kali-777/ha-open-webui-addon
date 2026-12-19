@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: python3 -m pip install --quiet pyyaml
+
+      - name: Validate YAML files and version parity
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import sys
+          import yaml
+
+          root = pathlib.Path(".")
+          yaml_files = sorted(list(root.rglob("*.yaml")) + list(root.rglob("*.yml")))
+          assert yaml_files, "No YAML files found"
+          for yf in yaml_files:
+              with yf.open("r", encoding="utf-8") as fh:
+                  yaml.safe_load(fh)
+              print(f"OK YAML: {yf}")
+
+          cfg = yaml.safe_load((root / "open-webui-slim" / "config.yaml").read_text(encoding="utf-8"))
+          bld = yaml.safe_load((root / "open-webui-slim" / "build.yaml").read_text(encoding="utf-8"))
+          ver = str(cfg["version"])
+          expected_tag = f"ghcr.io/open-webui/open-webui:v{ver}-slim"
+          for arch in ("aarch64", "amd64"):
+              actual = bld["build_from"].get(arch)
+              if actual != expected_tag:
+                  sys.exit(f"Mismatch for {arch}: expected {expected_tag}, got {actual}")
+          print(f"OK version parity: {ver} -> {expected_tag}")
+          PY
+
+      - name: Check shell syntax
+        run: bash -n open-webui-slim/run.sh
+
+      - name: Verify required docs and PNG assets
+        run: |
+          for f in README.md CHANGELOG.md LICENSE repository.yaml \
+                   open-webui-slim/CHANGELOG.md open-webui-slim/DOCS.md \
+                   open-webui-slim/Dockerfile open-webui-slim/build.yaml \
+                   open-webui-slim/config.yaml open-webui-slim/run.sh \
+                   open-webui-slim/icon.png open-webui-slim/logo.png; do
+            test -s "$f" || { echo "Missing or empty: $f" >&2; exit 1; }
+          done
+          python3 - <<'PY'
+          for p in ("open-webui-slim/icon.png", "open-webui-slim/logo.png"):
+              with open(p, "rb") as fh:
+                  sig = fh.read(8)
+              assert sig == b"\x89PNG\r\n\x1a\n", f"Not a valid PNG: {p}"
+              print(f"OK PNG: {p}")
+          PY
