@@ -2,6 +2,11 @@
 
 All notable changes to the **Open WebUI (Slim)** Home Assistant OS add-on are documented in this file.
 
+## [0.14.3-3] - 2026-12-21
+
+### Changed
+- Refined bundled `default_system_prompt.md`: omit `query` for `domain_filter="lock"` and pass `summary=true` to `mcp_ha_get_history` to avoid misreading window-start snapshots as unlock events.
+
 ## [0.14.3-2] - 2026-12-21
 
 ### Changed

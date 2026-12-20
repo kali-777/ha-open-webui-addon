@@ -2,6 +2,11 @@
 
 All notable changes to this repository are documented in this file.
 
+## [0.14.3-3] - 2026-12-21
+
+### Changed
+- Refined `open-webui-slim/default_system_prompt.md`: omit `query` when calling `mcp_ha_search(domain_filter="lock")` and pass `summary=true` to `mcp_ha_get_history` so `changes=0` / window-start snapshots are reported accurately as unchanged.
+
 ## [0.14.3-2] - 2026-12-21
 
 ### Changed

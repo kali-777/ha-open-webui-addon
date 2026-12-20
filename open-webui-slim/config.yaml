@@ -1,6 +1,6 @@
 name: "Open WebUI (Slim)"
 description: "Official Open WebUI (:slim) for Home Assistant OS — low-RAM upstream-tracked build without bundled PyTorch, Whisper, or SentenceTransformers."
-version: "0.14.3-2"
+version: "0.14.3-3"
 slug: "open_webui_slim"
 arch:
   - aarch64
