@@ -2,6 +2,17 @@
 
 All notable changes to this repository are documented in this file.
 
+## [0.14.3-1] - 2026-12-20
+
+### Added
+- Bundled positive-only default Home Assistant voice assistant system prompt (`open-webui-slim/default_system_prompt.md`) tuned for small local models (`Qwen3.5` 4B/9B) with multi-room `mcp_ha_search` examples and `state_filter="on"`.
+- Non-destructive startup seeder (`open-webui-slim/apply_default_prompt.py`) controlled by new add-on options `apply_default_system_prompt` (default `true`) and `overwrite_system_prompt` (default `false`); supports custom override at `/app/backend/data/default_system_prompt.md`.
+- Unit test for `apply_default_prompt.py` in `.github/workflows/ci.yml`.
+
+### Changed
+- Bumped add-on packaging version to `0.14.3-1` (base image remains `ghcr.io/open-webui/open-webui:v0.14.3-slim`).
+- Updated CI parity check and daily release bumper to compare base upstream semver (ignoring `-<rev>` add-on packaging suffixes).
+
 ## [0.14.3] - 2026-12-19
 
 ### Added

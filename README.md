@@ -26,8 +26,10 @@ Custom Home Assistant OS add-on repository tracking official upstream [`open-web
     ├── CHANGELOG.md          # HA Add-on Store release notes
     ├── DOCS.md               # HA Add-on Store Documentation tab
     ├── Dockerfile            # Thin wrapper over upstream :slim image
+    ├── apply_default_prompt.py # Non-destructive default user system prompt seeder
     ├── build.yaml            # Pinned GHCR :vX.Y.Z-slim base images (amd64/aarch64)
     ├── config.yaml           # HA Add-on manifest, slug, options & schema
+    ├── default_system_prompt.md # Bundled positive-only HA voice assistant prompt
     ├── healthcheck.py        # Custom-port-aware Docker HEALTHCHECK (no jq)
     ├── icon.png              # HA Add-on icon
     ├── logo.png              # HA Add-on logo
@@ -39,6 +41,8 @@ Custom Home Assistant OS add-on repository tracking official upstream [`open-web
 | Option | Default | Schema | Description |
 | :--- | :--- | :--- | :--- |
 | `port` | `8080` | `port` | Listening port (`host_network: true`). Sets `PORT` (unless overridden in `env_vars`), `WEBUI_PORT`, and `OPEN_WEBUI_PORT`. |
+| `apply_default_system_prompt` | `true` | `bool` | Seeds `user.settings.ui.system` from `/app/backend/data/default_system_prompt.md` (if present) or bundled `default_system_prompt.md` whenever empty. |
+| `overwrite_system_prompt` | `false` | `bool` | When `true`, overwrites existing non-empty `user.settings.ui.system` values on startup. |
 | `env_vars` | `[]` | `list[{name: ^[A-Z0-9_]+$, value: str}]` | Arbitrary Open WebUI environment variables. Values for keys matching `KEY`, `TOKEN`, `SECRET`, `PASS`, or `AUTH` are redacted in logs. |
 
 ### Optional Environment Variables
@@ -69,7 +73,7 @@ Custom Home Assistant OS add-on repository tracking official upstream [`open-web
 
 ```bash
 bash -n open-webui-slim/run.sh
-python3 -m py_compile open-webui-slim/healthcheck.py
+python3 -m py_compile open-webui-slim/healthcheck.py open-webui-slim/apply_default_prompt.py
 python3 -c "import glob, yaml; [yaml.safe_load(open(p)) for p in glob.glob('**/*.y*ml', recursive=True)]"
 DRY_RUN=1 OPTIONS_FILE=/tmp/mock_options.json ./open-webui-slim/run.sh
 OPTIONS_FILE=/tmp/mock_options.json python3 open-webui-slim/healthcheck.py --print-port

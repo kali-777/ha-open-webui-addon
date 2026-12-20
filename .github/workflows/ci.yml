@@ -37,18 +37,47 @@ jobs:
           cfg = yaml.safe_load((root / "open-webui-slim" / "config.yaml").read_text(encoding="utf-8"))
           bld = yaml.safe_load((root / "open-webui-slim" / "build.yaml").read_text(encoding="utf-8"))
           ver = str(cfg["version"])
-          expected_tag = f"ghcr.io/open-webui/open-webui:v{ver}-slim"
+          base_ver = ver.split("-", 1)[0]
+          expected_tag = f"ghcr.io/open-webui/open-webui:v{base_ver}-slim"
           for arch in ("aarch64", "amd64"):
               actual = bld["build_from"].get(arch)
               if actual != expected_tag:
                   sys.exit(f"Mismatch for {arch}: expected {expected_tag}, got {actual}")
-          print(f"OK version parity: {ver} -> {expected_tag}")
+          print(f"OK version parity: {ver} (base {base_ver}) -> {expected_tag}")
           PY
 
-      - name: Check shell syntax and healthcheck script
+      - name: Check shell syntax and helper scripts
         run: |
           bash -n open-webui-slim/run.sh
-          python3 -m py_compile open-webui-slim/healthcheck.py
+          python3 -m py_compile open-webui-slim/healthcheck.py open-webui-slim/apply_default_prompt.py
+          python3 - <<'PY'
+          import importlib.util, json, pathlib, sqlite3, tempfile
+
+          spec = importlib.util.spec_from_file_location("adp", "open-webui-slim/apply_default_prompt.py")
+          adp = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(adp)
+
+          with tempfile.TemporaryDirectory() as td:
+              db = str(pathlib.Path(td) / "webui.db")
+              conn = sqlite3.connect(db)
+              conn.execute("CREATE TABLE user (id TEXT PRIMARY KEY, settings TEXT, updated_at INTEGER)")
+              conn.execute("INSERT INTO user VALUES ('u1', ?, 0)", (json.dumps({"ui": {}}),))
+              conn.execute("INSERT INTO user VALUES ('u2', ?, 0)", (json.dumps({"ui": {"system": "custom"}}),))
+              conn.commit()
+              conn.close()
+
+              prompt_text = pathlib.Path("open-webui-slim/default_system_prompt.md").read_text(encoding="utf-8").strip()
+              assert adp.seed_database(db, prompt_text, overwrite=False) == 1
+              conn = sqlite3.connect(db)
+              s1 = json.loads(conn.execute("SELECT settings FROM user WHERE id='u1'").fetchone()[0])["ui"]["system"]
+              s2 = json.loads(conn.execute("SELECT settings FROM user WHERE id='u2'").fetchone()[0])["ui"]["system"]
+              assert s1 == prompt_text and s2 == "custom"
+              assert adp.seed_database(db, prompt_text, overwrite=True) == 1
+              s2_after = json.loads(conn.execute("SELECT settings FROM user WHERE id='u2'").fetchone()[0])["ui"]["system"]
+              assert s2_after == prompt_text
+              conn.close()
+          print("OK apply_default_prompt.py tests passed")
+          PY
           python3 - <<'PY'
           import http.server
           import json
@@ -129,6 +158,8 @@ jobs:
                    open-webui-slim/Dockerfile open-webui-slim/build.yaml \
                    open-webui-slim/config.yaml open-webui-slim/run.sh \
                    open-webui-slim/healthcheck.py \
+                   open-webui-slim/apply_default_prompt.py \
+                   open-webui-slim/default_system_prompt.md \
                    open-webui-slim/icon.png open-webui-slim/logo.png; do
             test -s "$f" || { echo "Missing or empty: $f" >&2; exit 1; }
           done

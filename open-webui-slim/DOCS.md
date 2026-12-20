@@ -19,6 +19,8 @@ The `:slim` variant drops bundled PyTorch, local Whisper, and `SentenceTransform
 | Option | Default | Description |
 | :--- | :--- | :--- |
 | `port` | `8080` | TCP port Open WebUI binds to (`host_network: true`). Automatically sets `PORT`, `WEBUI_PORT`, and `OPEN_WEBUI_PORT` to the effective port (honoring any explicit `PORT` in `env_vars`). The custom Docker `HEALTHCHECK` (`healthcheck.py`, `start-period=60s`) reads `/data/options.json` directly so non-default ports stay `healthy`. |
+| `apply_default_system_prompt` | `true` | Seeds `user.settings.ui.system` from `/app/backend/data/default_system_prompt.md` (optional override) or the bundled `default_system_prompt.md` when a user's system prompt is empty. |
+| `overwrite_system_prompt` | `false` | Set `true` to replace existing non-empty user system prompts with the default prompt on startup. |
 | `env_vars` | `[]` | List of `{ name, value }` environment variables passed into Open WebUI. Values for keys containing `KEY`, `TOKEN`, `SECRET`, `PASS`, or `AUTH` are redacted in startup logs. |
 
 ### Example: Timeouts for Local LLM / MCP

@@ -50,7 +50,7 @@ if port is not None and str(port) != "":
     emit("__PORT_OPTION__", port)
 
 for k, v in data.items():
-    if k in ("env_vars", "port") or v is None:
+    if k in ("env_vars", "port", "apply_default_system_prompt", "overwrite_system_prompt", "default_system_prompt_file") or v is None:
         continue
     if isinstance(v, bool):
         emit(k, "true" if v else "false")
@@ -74,9 +74,11 @@ if [[ -n "$effective_port" ]]; then
 fi
 
 if [[ "$DRY_RUN" == "1" ]]; then
-    echo "DRY_RUN=1: skipping exec ./start.sh"
+    echo "DRY_RUN=1: skipping apply_default_prompt.py and exec ./start.sh"
     exit 0
 fi
+
+python3 /apply_default_prompt.py &
 
 cd /app/backend
 exec ./start.sh

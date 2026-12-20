@@ -66,9 +66,10 @@ jobs:
           bld_path = pathlib.Path("open-webui-slim/build.yaml")
           cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
           current_ver = str(cfg["version"]).strip()
+          current_base = current_ver.split("-", 1)[0]
 
-          if current_ver == new_ver:
-              print(f"Already up to date at {current_ver}.")
+          if current_base == new_ver:
+              print(f"Already up to date at {current_ver} (upstream {new_ver}).")
               with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
                   out.write("updated=false\n")
               sys.exit(0)

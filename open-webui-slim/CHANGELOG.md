@@ -2,6 +2,15 @@
 
 All notable changes to the **Open WebUI (Slim)** Home Assistant OS add-on are documented in this file.
 
+## [0.14.3-1] - 2026-12-20
+
+### Added
+- Bundled positive-only default Home Assistant voice assistant prompt (`default_system_prompt.md`) with `state_filter="on"` and per-room `mcp_ha_search` examples.
+- Non-destructive startup seeder (`apply_default_prompt.py`) controlled by `apply_default_system_prompt` (default `true`) and `overwrite_system_prompt` (default `false`). Supports custom override at `/app/backend/data/default_system_prompt.md`.
+
+### Changed
+- Packaging bump to `0.14.3-1`; upstream base image remains `ghcr.io/open-webui/open-webui:v0.14.3-slim`.
+
 ## [0.14.3] - 2026-12-19
 
 ### Added
