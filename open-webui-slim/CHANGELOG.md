@@ -2,6 +2,11 @@
 
 All notable changes to the **Open WebUI (Slim)** Home Assistant OS add-on are documented in this file.
 
+## [0.14.3-2] - 2026-12-21
+
+### Changed
+- Updated bundled `default_system_prompt.md`: single area ID per `mcp_ha_search` call, `input_boolean` + `query="front_door"` for Front Door open/closed, and `domain_filter="lock"` for SwitchBot Lock Ultra status/control.
+
 ## [0.14.3-1] - 2026-12-20
 
 ### Added

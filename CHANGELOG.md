@@ -2,6 +2,11 @@
 
 All notable changes to this repository are documented in this file.
 
+## [0.14.3-2] - 2026-12-21
+
+### Changed
+- Updated `open-webui-slim/default_system_prompt.md` to use single exact area IDs per `mcp_ha_search` call (avoiding `ha-mcp-server` comma-joined `area_filter` bleed), query `input_boolean` + `front_door` for Front Door open/closed state, and add `domain_filter="lock"` for SwitchBot Lock Ultra status/control.
+
 ## [0.14.3-1] - 2026-12-20
 
 ### Added
