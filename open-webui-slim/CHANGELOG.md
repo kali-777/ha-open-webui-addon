@@ -2,6 +2,11 @@
 
 All notable changes to the **Open WebUI (Slim)** Home Assistant OS add-on are documented in this file.
 
+## [0.14.3-4] - 2026-12-21
+
+### Changed
+- Added explicit rule in `default_system_prompt.md` to follow `mcp_ha_search` with `mcp_ha_get_history(..., start_time="24h", summary=true)` on history questions.
+
 ## [0.14.3-3] - 2026-12-21
 
 ### Changed

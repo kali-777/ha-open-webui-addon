@@ -2,6 +2,11 @@
 
 All notable changes to this repository are documented in this file.
 
+## [0.14.3-4] - 2026-12-21
+
+### Changed
+- Added explicit positive rule in `open-webui-slim/default_system_prompt.md` instructing models to follow `mcp_ha_search` with `mcp_ha_get_history(entity_ids=["<exact_id>"], start_time="24h", summary=true)` for history (`when was ... last ...`) questions.
+
 ## [0.14.3-3] - 2026-12-21
 
 ### Changed
