@@ -37,7 +37,7 @@ jobs:
           cfg = yaml.safe_load((root / "open-webui-slim" / "config.yaml").read_text(encoding="utf-8"))
           bld = yaml.safe_load((root / "open-webui-slim" / "build.yaml").read_text(encoding="utf-8"))
           ver = str(cfg["version"])
-          base_ver = ver.split("-", 1)[0]
+          base_ver = ".".join(ver.split("-", 1)[0].split(".")[:3])
           expected_tag = f"ghcr.io/open-webui/open-webui:v{base_ver}-slim"
           for arch in ("aarch64", "amd64"):
               actual = bld["build_from"].get(arch)

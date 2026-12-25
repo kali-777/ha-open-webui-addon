@@ -2,6 +2,11 @@
 
 All notable changes to the **Open WebUI (Slim)** Home Assistant OS add-on are documented in this file.
 
+## [0.14.3.4] - 2026-12-26
+
+### Fixed
+- Switched packaging version suffix from `-<rev>` to `.<rev>` (`0.14.3-4` → `0.14.3.4`) so Home Assistant's `AwesomeVersion` unlocks the Update button (`0.14.3.4 > 0.14.3`, whereas `0.14.3-4` sorted as a SemVer pre-release). Base image remains synced with upstream `ghcr.io/open-webui/open-webui:v0.14.3-slim`.
+
 ## [0.14.3-4] - 2026-12-21
 
 ### Changed

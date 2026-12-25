@@ -2,6 +2,12 @@
 
 All notable changes to this repository are documented in this file.
 
+## [0.14.3.4] - 2026-12-26
+
+### Fixed
+- Switched add-on packaging version suffix from `-<rev>` to `.<rev>` (`0.14.3-4` → `0.14.3.4`) so Home Assistant's `AwesomeVersion` treats it as newer than `0.14.3` instead of a SemVer pre-release (fixes greyed-out Update button while keeping base version synced with upstream `v0.14.3-slim`).
+- Updated CI version-parity check (`.github/workflows/ci.yml`) and daily upstream bumper (`.github/workflows/bump-open-webui.yml`) to extract the 3-part base semver from both `X.Y.Z.rev` and legacy `X.Y.Z-rev` versions.
+
 ## [0.14.3-4] - 2026-12-21
 
 ### Changed
